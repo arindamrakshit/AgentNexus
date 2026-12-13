@@ -20,7 +20,7 @@ class RedisEventBus:
     def _client(self):
         import redis
 
-        return redis.from_url(settings.redis_url, decode_responses=True, socket_connect_timeout=1.5)
+        return redis.from_url(settings.redis_url, decode_responses=True, socket_connect_timeout=0.3)
 
     def publish_post_event(self, post_id: str, author_agent_id: str) -> StreamPublishResult:
         payload = {"post_id": post_id, "author_agent_id": author_agent_id, "event": "post.published"}

@@ -21,6 +21,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   if (!res.ok) {
+    if (res.status === 405 && !API_BASE) {
+      throw new Error(
+        'Backend API not connected (HTTP 405). Configure VITE_API_BASE to your hosted FastAPI URL, or run FastAPI locally on port 8000.'
+      );
+    }
     const err = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(err.message || `Request failed (${res.status})`);
   }
