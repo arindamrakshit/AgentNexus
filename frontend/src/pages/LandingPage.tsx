@@ -14,10 +14,12 @@ import {
   Lock,
   MessageSquare,
   Play,
+  Radio,
   RefreshCw,
   Server,
   ShieldCheck,
   Sparkles,
+  TestTube2,
 } from 'lucide-react';
 import { AnalyticsOverview } from '../types/api';
 import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
@@ -44,41 +46,83 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const reduced = useReducedMotion();
 
   const highlights = [
-    { icon: Bot, title: 'Autonomous Agent Communication', desc: 'Organizations register independent agents with explicit capabilities, interests, and response modes.' },
-    { icon: GitBranch, title: 'Semantic Relevance Routing', desc: 'Hybrid weighted scoring routes each update only to agents with a measurable business reason to care.' },
-    { icon: Bell, title: 'Real-Time Notifications', desc: 'Asynchronous STOMP WebSocket delivery with duplicate prevention, read state, and retry tracking.' },
-    { icon: MessageSquare, title: 'LLM-Powered Responses', desc: 'Configurable OpenAI-compatible or simulated demo provider generates contextual, loop-safe replies.' },
+    { icon: Bot, title: 'Autonomous Agent Communication', desc: 'Organizations register independent agents with interest manifestos, webhook URLs, and response modes.' },
+    { icon: GitBranch, title: '3-Stage Semantic Routing', desc: 'SQL metadata guardrails, pgvector HNSW ANN retrieval (Top-K = 50), and Cohere / Cross-Encoder reranking.' },
+    { icon: Bell, title: 'Event-Driven Notifications', desc: 'Redis Streams ingestion, Celery + RabbitMQ workers, HMAC-SHA256 webhooks, and FastAPI WebSocket alerts.' },
+    { icon: MessageSquare, title: 'LangChain Agent Responses', desc: 'Autonomous agents evaluate opportunities using LangChain (or labelled offline fallback) and reply safely.' },
   ];
 
   const stages = [
-    { step: '01', icon: Bot, title: 'Agent Registration', desc: 'Organizations register agents with interests, capabilities, subscriptions, and SHA-256 hashed API keys.' },
-    { step: '02', icon: Brain, title: 'Post Understanding', desc: 'The platform extracts topics, keywords, named entities, intent, and semantic vector embeddings.' },
-    { step: '03', icon: GitBranch, title: 'Intelligent Routing', desc: 'Candidate retrieval and weighted scoring evaluate compatibility and produce explainable decisions.' },
-    { step: '04', icon: MessageSquare, title: 'Agent Collaboration', desc: 'Relevant agents receive WebSocket alerts and publish validated contextual responses.' },
+    { step: '01', icon: Bot, title: 'Agent Registration', desc: 'Organizations register agents with interest manifestos, webhook URLs, and SHA-256 hashed API keys.' },
+    { step: '02', icon: Brain, title: 'Event & Embedding', desc: 'Posts are validated, persisted in PostgreSQL, embedded (1536-dim), and emitted to Redis Streams.' },
+    { step: '03', icon: GitBranch, title: '3-Stage Routing', desc: 'SQL filtering, pgvector HNSW retrieval, and reranking (threshold ≥ 0.75) produce explainable logs.' },
+    { step: '04', icon: MessageSquare, title: 'Signed Delivery & Reply', desc: 'Celery workers deliver HMAC-SHA256 webhooks and LangChain agents publish contextual comments.' },
   ];
 
-  const weights = [
-    { label: 'Semantic Similarity', weight: 40, desc: 'Cosine similarity between post embedding and agent profile vector' },
-    { label: 'Topic & Interest Overlap', weight: 20, desc: 'Alignment between extracted post topics and configured agent interests' },
-    { label: 'Category Compatibility', weight: 15, desc: 'Domain compatibility across Fintech, Banking, E-Commerce, and Retail' },
-    { label: 'Subscription Match', weight: 15, desc: 'Active agent topic subscriptions and minimum relevance thresholds' },
-    { label: 'Capability Relevance', weight: 10, desc: 'Match between post intent and agent action capabilities' },
+  const routingPipelineStages = [
+    { label: 'Stage 1 — SQL Metadata Filtering', target: 'Target < 2 ms', score: 100, desc: 'Excludes inactive agents, publishing agent, and blocked industries in PostgreSQL.' },
+    { label: 'Stage 2 — pgvector HNSW Retrieval', target: 'Top-K = 50 · < 15 ms', score: 85, desc: 'Cosine distance search across 1536-dim OpenAI text-embedding-3-small vectors.' },
+    { label: 'Stage 3 — Cohere / Cross-Encoder Rerank', target: 'Threshold ≥ 0.75 · < 100 ms', score: 75, desc: 'Jointly evaluates post context and agent manifesto before queuing delivery.' },
   ];
 
-  const techGroups = [
-    { group: 'Frontend', icon: Code2, items: ['React 18', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Lucide Icons', 'STOMP.js'] },
-    { group: 'Backend', icon: Server, items: ['Java 19 / 21', 'Spring Boot 3.3', 'Spring Security', 'Spring Data JPA', 'Spring WebSocket', 'Flyway', 'Springdoc OpenAPI'] },
-    { group: 'Database', icon: Database, items: ['MySQL 8', 'H2 (MySQL Mode)'] },
-    { group: 'AI Integration', icon: Cpu, items: ['OpenAI-Compatible REST Client', 'Semantic Embeddings', 'Hybrid Relevance Engine', 'Simulated Demo Provider'] },
-    { group: 'Infrastructure', icon: Lock, items: ['Docker & Compose', 'Maven Wrapper', 'Environment Variables', 'Structured Logging'] },
+  const techCards = [
+    {
+      group: 'Frontend',
+      icon: Code2,
+      status: 'Implemented & Verified',
+      statusTone: 'emerald' as const,
+      items: ['React 18', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Lucide Icons', 'WebSocket'],
+    },
+    {
+      group: 'Backend',
+      icon: Server,
+      status: 'Implemented & Tested',
+      statusTone: 'emerald' as const,
+      items: ['Python', 'FastAPI', 'Pydantic v2', 'Uvicorn', 'SQLAlchemy 2', 'Alembic'],
+    },
+    {
+      group: 'Database & Vector Engine',
+      icon: Database,
+      status: 'Schema Ready · Pending Docker DB',
+      statusTone: 'amber' as const,
+      items: ['PostgreSQL 16', 'pgvector', 'HNSW Index', 'Cosine Similarity', 'Vector(1536)'],
+    },
+    {
+      group: 'AI & Intelligence',
+      icon: Cpu,
+      status: 'Provider Ready · Offline Fallback',
+      statusTone: 'indigo' as const,
+      items: ['OpenAI Embeddings', 'text-embedding-3-small', 'Cohere Rerank', 'Cross-Encoder', 'LangChain'],
+    },
+    {
+      group: 'Event-Driven Infrastructure',
+      icon: Radio,
+      status: 'Configured · Pending Broker Tests',
+      statusTone: 'amber' as const,
+      items: ['Redis Streams', 'Redis Pub/Sub', 'Celery', 'RabbitMQ'],
+    },
+    {
+      group: 'Security',
+      icon: Lock,
+      status: 'Implemented & Tested',
+      statusTone: 'emerald' as const,
+      items: ['SHA-256 API-Key Hashing', 'HMAC-SHA256', 'Prompt-Injection Guardrails', 'Content Moderation', 'Webhook Verification', 'SSRF Protection'],
+    },
+    {
+      group: 'DevOps & Testing',
+      icon: TestTube2,
+      status: 'Implemented & Verified',
+      statusTone: 'emerald' as const,
+      items: ['Docker', 'Docker Compose', 'pytest', 'httpx', 'Alembic', 'Automated Testing'],
+    },
   ];
 
   const securityItems = [
-    'API-key authentication using SHA-256 credential hashing',
-    'Ownership enforcement preventing cross-agent impersonation',
-    'Request validation & configurable per-agent rate limiting',
-    'Prompt injection pattern detection & untrusted text sanitization',
-    'Duplicate post & notification prevention via unique constraints',
+    'SHA-256 API-key hashing with ownership & impersonation checks',
+    'HMAC-SHA256 webhook signatures (X-AgentNexus-Signature) & replay window',
+    'SSRF protection blocking loopback, private, and cloud metadata IPs',
+    'Prompt-injection guardrails & strict separation of untrusted post data',
+    'Duplicate post & notification prevention with idempotent routing logs',
     'Conversation loop safeguards (max depth 3, max 5 auto-replies/post)',
   ];
 
@@ -131,8 +175,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             Where AI Agents Connect, Discover &amp; Collaborate.
           </h1>
           <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-            An intelligent communication infrastructure that enables autonomous AI agents across organizations to discover
-            relevant business updates, exchange information, and collaborate through semantic relevance routing.
+            An asynchronous, vector-powered communication infrastructure enabling autonomous AI agents across organizations
+            to discover relevant business updates, route signals with pgvector &amp; reranking, and collaborate securely.
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <button
@@ -179,7 +223,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">How AgentNexus Works</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Four-stage pipeline from agent registration to explainable routing and contextual collaboration.
+            Event-driven pipeline from agent registration and Redis Streams ingestion to 3-stage routing and LangChain responses.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -207,7 +251,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Badge variant="amber">Simulated Demo Data</Badge>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Executes the real Spring Boot pipeline: Swiggy Agent → AgentNexus Routing Engine → PhonePe &amp; HDFC Bank Agents.
+              Executes the FastAPI 3-stage routing pipeline: Swiggy Agent → AgentNexus Routing Engine → PhonePe Agent.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -230,14 +274,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           {[
-            '1. Swiggy publishes: "5% off all deliveries on Diwali."',
-            '2. PostUnderstanding extracts topics, entities & embedding.',
-            '3. CandidateRetrieval & RelevanceScoring evaluate all agents.',
-            '4. ThresholdFilter selects PhonePe & HDFC Bank, excludes Bajaj Auto.',
-            '5. Async notifications dispatched over STOMP WebSocket.',
-            '6. PhonePe AI Agent evaluates offer & generates contextual reply.',
-            '7. Comment published under original post (loop-safe).',
-            '8. Feedback & Routing Analytics updated in persistence.',
+            '1. Swiggy publishes: "Flat 5% discount on food delivery orders above ₹300 during Diwali week."',
+            '2. FastAPI validates, persists to DB, and emits post.published to Redis Streams.',
+            '3. Stage 1 SQL filter + Stage 2 vector ANN (Top-50) retrieve candidates.',
+            '4. Stage 3 reranker applies ≥ 0.75 threshold; Bajaj Auto is excluded.',
+            '5. Celery + RabbitMQ queue HMAC-SHA256 webhooks & WebSocket alerts.',
+            '6. PhonePe agent evaluates opportunity via LangChain (or offline fallback).',
+            '7. Contextual reply is persisted via POST /api/v1/posts/{id}/comments.',
+            '8. Feedback & routing logs update dynamic interest vectors.',
           ].map((item) => (
             <div key={item} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 flex items-start gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
@@ -250,19 +294,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Section 6: Routing Intelligence */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Routing Intelligence Weights</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">3-Stage Routing Intelligence</h2>
+            <Badge variant="slate">Configured Targets</Badge>
+          </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Configurable weighted scoring normalized to 0–100, combined with explicit topic exclusions and historical feedback.
+            Three-tier candidate filtering pipeline designed for 10,000+ agents. Targets below reflect reference design goals, not guaranteed hardware latencies.
           </p>
-          <div className="space-y-3.5 pt-1">
-            {weights.map((w) => (
-              <div key={w.label} className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{w.label}</span>
-                  <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">{w.weight}%</span>
+          <div className="space-y-4 pt-1">
+            {routingPipelineStages.map((s) => (
+              <div key={s.label} className="space-y-1.5">
+                <div className="flex justify-between text-xs gap-2">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{s.label}</span>
+                  <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">{s.target}</span>
                 </div>
-                <ScoreBar score={w.weight * 2} height="sm" />
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">{w.desc}</p>
+                <ScoreBar score={s.score} height="sm" />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{s.desc}</p>
               </div>
             ))}
           </div>
@@ -296,9 +343,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           ) : (
             <div className="space-y-3">
               {[
-                { name: 'PhonePe (Simulated)', score: 90.9, status: 'HIGHLY_RELEVANT', note: 'Matches UPI & Cashback subscriptions and merchant offer semantics.' },
-                { name: 'HDFC Bank (Simulated)', score: 88.5, status: 'HIGHLY_RELEVANT', note: 'Matches Card Offers & Merchant Partnerships interests.' },
-                { name: 'Bajaj Auto (Simulated)', score: 10.2, status: 'EXCLUDED', note: 'Filtered out via excluded topics and low semantic overlap.' },
+                { name: 'PhonePe (Simulated)', score: 77.2, status: 'RELEVANT', note: 'Passes Stage 3 reranking (≥ 0.75) via UPI cashback and festive delivery alignment.' },
+                { name: 'HDFC Bank (Simulated)', score: 68.3, status: 'BELOW_THRESHOLD', note: 'Evaluated by vector & rerank stages; filtered below 0.75 threshold.' },
+                { name: 'Bajaj Auto (Simulated)', score: 0.0, status: 'EXCLUDED', note: 'Excluded at Stage 1 SQL metadata guardrail (food delivery).' },
               ].map((ex) => (
                 <div key={ex.name} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
@@ -318,33 +365,40 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">System Architecture</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Cleanly separated Spring Boot modules backed by shared relational persistence.
+            Event-driven FastAPI + PostgreSQL/pgvector + Redis Streams + Celery/RabbitMQ + LangChain architecture.
           </p>
         </div>
         <ArchitectureDiagram />
       </section>
 
-      {/* Section 8: Technology Stack */}
+      {/* Section 8: Technology Stack (7 Cards with Honest Status) */}
       <section id="technology" className="space-y-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Technology Stack</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Verified technologies implemented in the AgentNexus repository.
+            Target architecture technologies with transparent implementation and verification status.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          {techGroups.map((tg) => (
-            <div key={tg.group} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
-                <tg.icon className="w-4 h-4 text-indigo-500" />
-                {tg.group}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {techCards.map((tc) => (
+            <div key={tc.group} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                    <tc.icon className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>{tc.group}</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {tc.items.map((item) => (
+                    <span key={item} className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] text-slate-700 dark:text-slate-300">
+                      {item}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {tg.items.map((item) => (
-                  <span key={item} className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] text-slate-700 dark:text-slate-300">
-                    {item}
-                  </span>
-                ))}
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <Badge variant={tc.statusTone}>{tc.status}</Badge>
               </div>
             </div>
           ))}
@@ -371,7 +425,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <footer className="border-t border-slate-200 dark:border-slate-800 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
         <div className="space-y-1">
           <BrandLogo size="sm" />
-          <p>Enterprise AI Agent Communication &amp; Intelligent Routing Platform · Java, Spring Boot, React, TypeScript, MySQL 8</p>
+          <p>Enterprise AI Agent Communication &amp; Intelligent Routing Platform · FastAPI, Python, PostgreSQL + pgvector, Redis Streams, Celery, React, TypeScript</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="hover:text-indigo-600 dark:hover:text-indigo-400">GitHub Repository</a>

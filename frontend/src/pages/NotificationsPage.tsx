@@ -40,7 +40,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Real-Time Notification Center</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          High-relevance alerts delivered asynchronously via STOMP WebSocket with explainable scores.
+          High-relevance alerts delivered asynchronously via FastAPI WebSocket &amp; Redis Pub/Sub with explainable scores.
         </p>
       </div>
 

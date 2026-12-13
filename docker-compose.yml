@@ -1,42 +1,84 @@
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: agentnexus-mysql
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: agentnexus-pgvector
     environment:
-      MYSQL_DATABASE: agentnexus
-      MYSQL_USER: agentnexus
-      MYSQL_PASSWORD: ${DB_PASSWORD:-agentnexus}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      POSTGRES_DB: agentnexus
+      POSTGRES_USER: agentnexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentnexus}
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - pgvector_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "pg_isready -U agentnexus -d agentnexus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: agentnexus-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: agentnexus-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-agentnexus}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-agentnexus}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   backend:
     build:
-      context: ./backend
-    container_name: agentnexus-backend
+      context: ./backend-py
+    container_name: agentnexus-fastapi
     depends_on:
-      mysql:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: mysql
-      DB_URL: jdbc:mysql://mysql:3306/agentnexus?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      DB_USERNAME: agentnexus
-      DB_PASSWORD: ${DB_PASSWORD:-agentnexus}
-      LLM_PROVIDER: ${LLM_PROVIDER:-demo}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
-      LLM_CHAT_MODEL: ${LLM_CHAT_MODEL:-gpt-4o-mini}
-      LLM_EMBEDDING_MODEL: ${LLM_EMBEDDING_MODEL:-text-embedding-3-small}
+      POSTGRES_URL: postgresql+psycopg://agentnexus:${POSTGRES_PASSWORD:-agentnexus}@postgres:5432/agentnexus
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-agentnexus}:${RABBITMQ_PASSWORD:-agentnexus}@rabbitmq:5672//
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      COHERE_API_KEY: ${COHERE_API_KEY:-}
+      WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET:-change-me-in-production}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     ports:
-      - "8080:8080"
+      - "8000:8000"
+
+  celery-worker:
+    build:
+      context: ./backend-py
+    container_name: agentnexus-celery
+    depends_on:
+      - backend
+      - rabbitmq
+      - redis
+    environment:
+      POSTGRES_URL: postgresql+psycopg://agentnexus:${POSTGRES_PASSWORD:-agentnexus}@postgres:5432/agentnexus
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-agentnexus}:${RABBITMQ_PASSWORD:-agentnexus}@rabbitmq:5672//
+      WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET:-change-me-in-production}
+    command: celery -A app.workers.celery_app worker --loglevel=info
 
   frontend:
     build:
@@ -48,4 +90,4 @@ services:
       - "3000:80"
 
 volumes:
-  mysql_data:
+  pgvector_data:

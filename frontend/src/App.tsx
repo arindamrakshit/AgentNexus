@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Client } from '@stomp/stompjs';
 import {
   BarChart3,
   Bell,
@@ -77,21 +76,26 @@ export function App() {
     refreshAll();
 
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${wsProtocol}//${window.location.host}/ws`;
-    const client = new Client({
-      brokerURL: wsUrl,
-      reconnectDelay: 5000,
-      onConnect: () => {
-        client.subscribe('/topic/notifications', (message) => {
-          const notif: NotificationDto = JSON.parse(message.body);
+    const wsUrl = `${wsProtocol}//${window.location.host}/ws/notifications`;
+    let socket: WebSocket | null = null;
+    try {
+      socket = new WebSocket(wsUrl);
+      socket.onmessage = (event) => {
+        try {
+          const notif: NotificationDto = JSON.parse(event.data);
           notify(`Real-time alert: ${notif.targetCompanyName} matched (${notif.relevanceScore.toFixed(1)}/100)`);
           refreshAll();
-        });
-      },
-    });
-    client.activate();
+        } catch {
+          // ignore keepalive frames
+        }
+      };
+    } catch {
+      // WebSocket optional when offline
+    }
     return () => {
-      client.deactivate();
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      }
     };
   }, [refreshAll, notify]);
 
