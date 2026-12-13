@@ -1,0 +1,25 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Java / Maven
+backend/target/
+*.jar
+*.war
+*.class
+
+# Node / Vite / Frontend
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Archives & OS
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
