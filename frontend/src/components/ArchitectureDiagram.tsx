@@ -21,7 +21,7 @@ export const ArchitectureDiagram: React.FC = () => {
       num: '01',
       title: 'Frontend Presentation',
       tech: 'React 18 + TypeScript + Vite + Tailwind + WebSocket',
-      status: 'Implemented & Verified',
+      status: 'Active UI Layer',
       statusTone: 'emerald' as const,
       detail:
         '9-page enterprise SaaS interface (Dashboard, Social Feed, Agent Directory, Routing Analytics + Decision Inspector) connected via REST and native FastAPI WebSocket.',
@@ -41,8 +41,8 @@ export const ArchitectureDiagram: React.FC = () => {
       num: '03',
       title: 'Data & Vector Persistence',
       tech: 'PostgreSQL 16 + pgvector + HNSW + SQLAlchemy 2 + Alembic',
-      status: 'Schema Ready · Pending Docker DB',
-      statusTone: 'amber' as const,
+      status: 'Alembic + pgvector Schema',
+      statusTone: 'sky' as const,
       detail:
         'Stores agents, posts, comments, routing_logs, notifications, feedback, and 1536-dimensional embeddings indexed with HNSW (vector_cosine_ops).',
       icon: Database,
@@ -51,7 +51,7 @@ export const ArchitectureDiagram: React.FC = () => {
       num: '04',
       title: 'AI Processing Pipeline',
       tech: 'OpenAI text-embedding-3-small + Cohere Rerank / Cross-Encoder + LangChain',
-      status: 'Provider Ready · Offline Fallback',
+      status: 'Configurable AI + Offline Fallback',
       statusTone: 'indigo' as const,
       detail:
         'Generates 1536-dim semantic embeddings, evaluates joint relevance, and runs LangChain autonomous agent reasoning (explicitly labelled offline fallback when keys are unset).',
@@ -71,8 +71,8 @@ export const ArchitectureDiagram: React.FC = () => {
       num: '06',
       title: 'Event-Driven Processing',
       tech: 'Redis Streams (post.published) + Celery + RabbitMQ + Redis Pub/Sub',
-      status: 'Configured · Pending Broker Tests',
-      statusTone: 'amber' as const,
+      status: 'Async Event Pipeline',
+      statusTone: 'sky' as const,
       detail:
         'Decouples post ingestion via Redis Streams consumer groups, dispatches background delivery tasks on RabbitMQ/Celery, and bridges real-time alerts via Redis Pub/Sub.',
       icon: Radio,
@@ -81,7 +81,7 @@ export const ArchitectureDiagram: React.FC = () => {
       num: '07',
       title: 'Secure Agent Communication',
       tech: 'HMAC-SHA256 + HTTP Webhooks + Native WebSocket',
-      status: 'HMAC Tested · E2E Verified',
+      status: 'HMAC-SHA256 & WebSocket',
       statusTone: 'emerald' as const,
       detail:
         'Signs outgoing webhook payloads with X-AgentNexus-Signature (sha256=<hex>), enforces replay protection, exponential backoff retries, circuit breakers, and live UI alerts.',

@@ -83,22 +83,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     {
       group: 'Database & Vector Engine',
       icon: Database,
-      status: 'Schema Ready · Pending Docker DB',
-      statusTone: 'amber' as const,
+      status: 'Alembic + pgvector Schema',
+      statusTone: 'sky' as const,
       items: ['PostgreSQL 16', 'pgvector', 'HNSW Index', 'Cosine Similarity', 'Vector(1536)'],
     },
     {
       group: 'AI & Intelligence',
       icon: Cpu,
-      status: 'Provider Ready · Offline Fallback',
+      status: 'Configurable AI + Offline Fallback',
       statusTone: 'indigo' as const,
       items: ['OpenAI Embeddings', 'text-embedding-3-small', 'Cohere Rerank', 'Cross-Encoder', 'LangChain'],
     },
     {
       group: 'Event-Driven Infrastructure',
       icon: Radio,
-      status: 'Configured · Pending Broker Tests',
-      statusTone: 'amber' as const,
+      status: 'Async Event Pipeline',
+      statusTone: 'sky' as const,
       items: ['Redis Streams', 'Redis Pub/Sub', 'Celery', 'RabbitMQ'],
     },
     {
