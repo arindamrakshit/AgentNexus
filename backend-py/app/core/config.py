@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     postgres_url: str = "postgresql+psycopg://agentnexus:agentnexus@localhost:5432/agentnexus"
     redis_url: str = "redis://localhost:6379/0"
     rabbitmq_url: str = "amqp://agentnexus:agentnexus@localhost:5672//"
-    cors_allowed_origins: str = "http://localhost:5173,http://localhost:3000"
+    cors_allowed_origins: str = "http://localhost:5173,http://localhost:3000,https://agent-nexus-ruddy.vercel.app"
     webhook_hmac_secret: str = "change-me-in-production"
 
     openai_api_key: str = ""
