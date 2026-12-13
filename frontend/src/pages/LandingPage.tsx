@@ -33,7 +33,7 @@ interface LandingPageProps {
   demoRunning: boolean;
 }
 
-const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/agentnexus/agentnexus';
+const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/arindamrakshit/AgentNexus';
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   analytics,
